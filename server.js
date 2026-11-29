@@ -1374,11 +1374,6 @@ app.get("/api/admin/dashboard", requireAdmin, async (req, res) => {
 app.get("/api/admin/pulse/history", requireAdmin, async (req, res) => {
   try {
     const machineId = String(req.query.machineId || "").trim();
-    const limitValue = Number(req.query.limit || 200);
-    const limit = Number.isInteger(limitValue)
-      ? Math.min(Math.max(limitValue, 1), 1000)
-      : 200;
-
     if (machineId && !/^[1-9]\d*$/.test(machineId)) {
       return res.status(400).json({
         ok: false,
@@ -1412,9 +1407,8 @@ app.get("/api/admin/pulse/history", requireAdmin, async (req, res) => {
          ON p.id = c.payment_id
        WHERE c.command_type IN ('MANUAL', 'PULSE')
          AND ($1::text = '' OR COALESCE(d.machine_id::text, c.device_id::text) = $1)
-       ORDER BY c.created_at DESC, c.id DESC
-       LIMIT $2`,
-      [machineId, limit]
+       ORDER BY c.created_at DESC, c.id DESC`,
+      [machineId]
     );
 
     return res.json({
@@ -1728,8 +1722,7 @@ app.get("/api/transactions", async (req, res) => {
          ON p.id = c.payment_id
        LEFT JOIN devices d
          ON d.id = c.device_id
-       ORDER BY c.created_at DESC
-       LIMIT 50`
+       ORDER BY c.created_at DESC`
     );
 
     res.json({
