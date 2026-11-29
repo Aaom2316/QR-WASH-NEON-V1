@@ -1574,7 +1574,8 @@ app.get("/api/admin/plc-cash-history", requireAdmin, async (req, res) => {
       [startDate, endDate]
     );
 
-    // ตารางประวัติยังคงจำกัด 1,000 รายการล่าสุดเหมือนระบบเดิม
+    // ส่งประวัติทุกรายการในช่วงวันที่เลือก เพื่อให้หน้า Central
+    // รวมยอดแยกตามเครื่องได้ครบ ไม่จำกัด 1,000 รายการ
     const result = await pool.query(
       `SELECT device_id, machine_id, d100, d101, d102, d103,
               added_d100, added_d101, added_d102, added_d103,
@@ -1584,8 +1585,7 @@ app.get("/api/admin/plc-cash-history", requireAdmin, async (req, res) => {
        WHERE recorded_at >= ($1::date::timestamp AT TIME ZONE 'Asia/Bangkok')
          AND recorded_at < ($2::date::timestamp AT TIME ZONE 'Asia/Bangkok')
          AND (added_d101 > 0 OR added_d102 > 0 OR added_d103 > 0)
-       ORDER BY recorded_at DESC, id DESC
-       LIMIT 1000`,
+       ORDER BY recorded_at DESC, id DESC`,
       [startDate, endDate]
     );
 
